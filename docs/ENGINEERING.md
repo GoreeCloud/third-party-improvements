@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:27:58+00:00 |
+| Last edited | 2026-12-14T00:45:10+00:00 |
 | Status | Development baseline |
 
 Run the offline validator and unittest suite before review. CI checks exact source without production secrets. No third-party runtime is deployed. MIPS assessment: UI not applicable to headless tooling; Identity via GitHub access at repository boundary, operational integration unqualified; Mesh and Open Sync not required for offline validation, future integration assessed per component; Wardveil security and GoreeShield privacy reviews required for applicable changes, operational integration unqualified. No Stable/Anchor eligibility claimed. Rollback via reviewed revert of the relevant change.
@@ -20,3 +20,7 @@ Seven synthetic Git integration cases cover actual ordered applicability, exact 
 Documentation correction: a prior metadata edit accidentally appended an edit timestamp to three H1 headings. Restored the headings and retained a single updated timestamp in each metadata table. The document validation regression test checks heading and metadata structure.
 
 Current scope: OpenCloud, Snap and Plane. Vikunja is no longer an active candidate at the founder’s direction; historical evidence above remains valid for its original scope.
+
+## Gitleaks runtime scope remediation
+
+A synthetic regression demonstrated incorrect checkout selection on both legacy 8.16 and modern 8.24.3. The wrapper now verifies the explicit checkout root and isolates inherited Git execution context, preserving scanner configuration and redaction. All 35 local tests passed using the legacy installation; the three runtime tests also passed with a checksum-verified modern upstream Linux x64 release binary in a disposable directory. Modern runtime validation is required in CI using the pinned archive SHA-256. No upstream source changes, production deployment, or actual secret fixture.

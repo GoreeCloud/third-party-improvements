@@ -29,6 +29,15 @@ def scan_command(executable, help_text, repository):
     raise ValueError("No supported Gitleaks Git-history command advertised")
 
 
+def verify_checkout(repository, env):
+    result = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"], cwd=repository, env=env,
+        capture_output=True, text=True, timeout=15, check=True,
+    )
+    if Path(result.stdout.rstrip("\n")).resolve() != repository:
+        raise ValueError("Git checkout root does not match requested repository")
+
+
 def scan(repository):
     repository = Path(repository).resolve(strict=True)
     if not repository.is_dir() or not (repository / ".git").exists():
@@ -36,8 +45,12 @@ def scan(repository):
     executable = shutil.which("gitleaks")
     if not executable:
         raise ValueError("Gitleaks is not installed on PATH")
-    # Scope is a trusted local checkout, not an arbitrary downloaded repository.
-    env = dict(os.environ, NO_COLOR="1")
+    # Repository selection must come from the explicit argument, not an
+    # inherited Git execution context. Keep Gitleaks policy configuration.
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith("GIT_")}
+    env.update(NO_COLOR="1", LC_ALL="C")
+    verify_checkout(repository, env)
     help_result = subprocess.run([executable, "--help"], cwd=repository,
                                  env=env, capture_output=True, text=True,
                                  timeout=15, check=True)

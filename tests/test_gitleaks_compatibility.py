@@ -69,6 +69,7 @@ class CompatibilityTests(unittest.TestCase):
             responses = [subprocess.CompletedProcess([], 0, LEGACY, ""),
                          subprocess.CompletedProcess([], 1)]
             with patch.object(scan_history.shutil, "which", return_value="/usr/bin/gitleaks"), \
+                 patch.object(scan_history, "verify_checkout"), \
                  patch.object(scan_history.subprocess, "run", side_effect=responses) as run:
                 self.assertEqual(scan_history.scan(directory), 1)
                 self.assertEqual(run.call_count, 2)
@@ -78,6 +79,7 @@ class CompatibilityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / ".git").mkdir()
             with patch.object(scan_history.shutil, "which", return_value="/usr/bin/gitleaks"), \
+                 patch.object(scan_history, "verify_checkout"), \
                  patch.object(scan_history.subprocess, "run", side_effect=subprocess.CalledProcessError(2, "help")) as run:
                 with self.assertRaises(subprocess.CalledProcessError):
                     scan_history.scan(directory)

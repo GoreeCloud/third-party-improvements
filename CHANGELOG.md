@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.7 |
+| Internal document revision | rev.8 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:37:56+00:00 |
+| Last edited | 2026-12-14T00:45:10+00:00 |
 | Status | Development baseline |
 
 ## Development baseline
@@ -30,3 +30,7 @@ All third-party technologies actively used by GoreeCloud with a justified mainte
 ## Gitleaks compatibility improvement
 
 Added a candidate scope and original version-adaptive local Git-history scanning utility. No upstream code imported.
+
+## Gitleaks scan scope correction
+
+Corrected checkout selection and added actual-binary regression tests, including a required checksum-pinned modern CI fixture. Legacy and modern local runtime tests pass.
