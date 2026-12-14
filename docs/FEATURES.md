@@ -2,12 +2,12 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:24:53+00:00 |
+| Last edited | 2026-12-14T00:27:58+00:00 |
 | Status | Development baseline |
 
-Implemented in the development baseline: four candidate scope records, machine-readable registry, offline registry and patch-integrity validator, local ordered patch-series applicability check, synthetic regression tests, CI workflow definition.
+Implemented in the development baseline: three active candidate scope records, machine-readable registry, offline registry and patch-integrity validator, local ordered patch-series applicability check, synthetic regression tests, CI workflow definition.
 
 Planned: verified upstream fixes, per-component builds, compatibility evidence, upstream monitoring, release packaging and contribution tracking. No actual third-party patches or releases yet.
 

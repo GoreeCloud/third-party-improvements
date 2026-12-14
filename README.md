@@ -2,14 +2,14 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:23:28+00:00 |
+| Last edited | 2026-12-14T00:27:58+00:00 |
 | Status | Development baseline |
 
 Centralized, patch-first maintenance for external software, separate from independently branded GoreeCloud products.
 
-Initial scopes: [OpenCloud](OpenCloud/README.md), [Vikunja](Vikunja/README.md), [Snap](Snap/README.md), [Plane](Plane/README.md). No upstream source or patches have been imported; each scope is awaiting an evidenced maintenance need and rights review.
+Active scopes: [OpenCloud](OpenCloud/README.md), [Snap](Snap/README.md), [Plane](Plane/README.md). No upstream source or patches have been imported; each scope is awaiting an evidenced maintenance need and rights review.
 
 ## Local validation
 

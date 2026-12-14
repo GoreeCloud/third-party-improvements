@@ -2,19 +2,21 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:23:59+00:00 |
+| Last edited | 2026-12-14T00:27:58+00:00 |
 | Status | Development baseline |
 
 Run the offline validator and unittest suite before review. CI checks exact source without production secrets. No third-party runtime is deployed. MIPS assessment: UI not applicable to headless tooling; Identity via GitHub access at repository boundary, operational integration unqualified; Mesh and Open Sync not required for offline validation, future integration assessed per component; Wardveil security and GoreeShield privacy reviews required for applicable changes, operational integration unqualified. No Stable/Anchor eligibility claimed. Rollback via reviewed revert of the relevant change.
 
 ## Validation remediation
 
-The baseline accepted ambiguous registry metadata and failed to detect unlisted patch files. New regression tests reproduced eight failures before the fix; all 16 cases passed after correction. Upstream GitHub API returned all four named repositories as non-archived: OpenCloud Apache-2.0, Vikunja AGPL-3.0, snapd GPL-3.0, Plane AGPL-3.0 (repository-level metadata only; not component rights review). No source import or live changes. Existing MIPS and Plane write qualification limits remain.
+The baseline accepted ambiguous registry metadata and failed to detect unlisted patch files. New regression tests reproduced eight failures before the fix; all 16 cases passed after correction. At the original four-scope baseline, upstream GitHub API returned all four then-registered repositories as non-archived: OpenCloud Apache-2.0, Vikunja AGPL-3.0, snapd GPL-3.0, Plane AGPL-3.0 (repository-level metadata only; not component rights review). No source import or live changes. Existing MIPS and Plane write qualification limits remain.
 
 ## Patch-series qualification
 
 Seven synthetic Git integration cases cover actual ordered applicability, exact result tree, preservation of a dirty source checkout, wrong ordering/base, missing pin, changed bytes, unknown and candidate scopes. Combined with the previous 16 cases, 23 tests pass locally. Git uses an isolated temporary repository and environment with file-only transport. No real upstream source or patch is admitted, no production effect. Git and Python remain existing dependencies. Rollback: revert the feature PR; no persistent source checkout changes to undo.
 
 Documentation correction: a prior metadata edit accidentally appended an edit timestamp to three H1 headings. Restored the headings and retained a single updated timestamp in each metadata table. The document validation regression test checks heading and metadata structure.
+
+Current scope: OpenCloud, Snap and Plane. Vikunja is no longer an active candidate at the founder’s direction; historical evidence above remains valid for its original scope.
