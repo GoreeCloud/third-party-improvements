@@ -57,3 +57,49 @@ class RegistryTests(unittest.TestCase):
         self.project["commit"]="main"
         self.write()
         with self.assertRaises(ValueError): validate(self.root)
+    def test_schema_type(self):
+        for schema in (True, 1.0):
+            with self.subTest(schema=schema):
+                (self.root/"registry"/"projects.json").write_text(json.dumps({"schema":schema,"projects":[self.project]}))
+                with self.assertRaises(ValueError): validate(self.root)
+    def test_duplicate_json_keys(self):
+        self.write()
+        path=self.root/"registry"/"projects.json"
+        path.write_text(path.read_text().replace('"schema": 1','"schema": 1, "schema": 1'))
+        with self.assertRaises(ValueError): validate(self.root)
+    def test_extra_registry_field(self):
+        self.write()
+        path=self.root/"registry"/"projects.json"
+        data=json.loads(path.read_text())
+        data["unexpected"]=True
+        path.write_text(json.dumps(data))
+        with self.assertRaises(ValueError): validate(self.root)
+    def test_registry_parent_not_directory(self):
+        self.write()
+        original=self.root/"registry"
+        original.rename(self.root/"alternate")
+        original.symlink_to(self.root/"alternate",target_is_directory=True)
+        with self.assertRaises(ValueError): validate(self.root)
+    def test_invalid_upstream(self):
+        self.project["upstream"]="https://github.com/example/.."
+        self.write()
+        with self.assertRaises(ValueError): validate(self.root)
+    def test_unlisted_patch(self):
+        p=self.admit()
+        (p.parent/"unlisted.patch").write_text("synthetic unlisted data")
+        self.write()
+        with self.assertRaises(ValueError): validate(self.root)
+    def test_candidate_patch_file(self):
+        p=self.root/"Demo"/"patches"/"example.patch"
+        p.parent.mkdir()
+        p.write_text("synthetic unlisted data")
+        self.write()
+        with self.assertRaises(ValueError): validate(self.root)
+    def test_registered_nested_patch(self):
+        p=self.admit()
+        sub=p.parent/"nested"
+        sub.mkdir()
+        p.rename(sub/p.name)
+        self.project["patches"][0]["path"]="Demo/patches/nested/example.patch"
+        self.write()
+        self.assertEqual(validate(self.root),1)
