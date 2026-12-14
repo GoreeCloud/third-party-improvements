@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.6 |
+| Internal document revision | rev.7 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:33:41+00:00 |
+| Last edited | 2026-12-14T00:37:56+00:00 |
 | Status | Development baseline |
 
 ## Development baseline
@@ -26,3 +26,7 @@ Removed Vikunja from the active registry and directory because the founder no lo
 ## Active-use scope clarification
 
 All third-party technologies actively used by GoreeCloud with a justified maintenance need are eligible, not just the current three registered scopes or self-hosted services. No new component or source is admitted by this clarification alone.
+
+## Gitleaks compatibility improvement
+
+Added a candidate scope and original version-adaptive local Git-history scanning utility. No upstream code imported.

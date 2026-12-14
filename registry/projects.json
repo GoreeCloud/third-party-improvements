@@ -27,6 +27,15 @@
       "commit": null,
       "license_review": null,
       "patches": []
+    },
+    {
+      "name": "Gitleaks",
+      "upstream": "https://github.com/gitleaks/gitleaks",
+      "status": "candidate",
+      "version": null,
+      "commit": null,
+      "license_review": null,
+      "patches": []
     }
   ]
 }
