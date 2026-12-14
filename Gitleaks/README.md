@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:37:56+00:00 |
+| Last edited | 2026-12-14T00:45:10+00:00 |
 | Status | Candidate scope; compatibility utility implemented |
 
 Upstream: https://github.com/gitleaks/gitleaks (repository-level MIT license metadata; no upstream source copied or admitted).
@@ -17,4 +17,4 @@ Run from a trusted checkout of this monorepo:
 
     python3 Gitleaks/scan_history.py /path/to/trusted/local/repository
 
-Requires Python 3.11+, Git and a trusted Gitleaks binary on PATH. Use an explicitly authorized local checkout only. The utility honors existing scanner configuration; it is not a proof of secret absence or a replacement for review. No remote fetch, report upload, or production change. Modern command selection has synthetic contract coverage; actual installed legacy CLI is tested separately. Upstream source, license clearance for imports, and a pinned source patch are not admitted.
+Requires Python 3.11+, Git and a trusted Gitleaks binary on PATH. Use an explicitly authorized local checkout only. The utility honors existing scanner configuration; it is not a proof of secret absence or a replacement for review. No remote fetch, report upload, or production change. Actual legacy 8.16 and modern 8.24.3 CLI tests cover clean history, synthetic finding redaction and checkout scope isolation. The wrapper verifies the explicit Git checkout root and excludes inherited Git execution context while retaining scanner policy configuration. The modern Linux x64 test archive is pinned by SHA-256 from the upstream release checksums; the installed legacy binary remains unchanged. CI requires the pinned modern binary and runs real scanner regression tests against disposable synthetic repositories. Upstream source, license clearance for imports, and a pinned source patch are not admitted.

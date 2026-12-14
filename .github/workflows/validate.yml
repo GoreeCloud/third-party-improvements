@@ -13,5 +13,21 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Prepare checksum-pinned Gitleaks test binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/gitleaks.XXXXXX")"
+          archive=gitleaks_8.24.3_linux_x64.tar.gz
+          curl --fail --location --silent --show-error --max-time 60 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/$archive" \
+            -o "$work/$archive"
+          (cd "$work"; printf '%s  %s\n' 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c "$archive" | sha256sum -c -)
+          tar -xzf "$work/$archive" -C "$work" --no-same-owner --no-same-permissions gitleaks
+          test "$("$work/gitleaks" version)" = 8.24.3
+          printf '%s\n' "$work" >> "$GITHUB_PATH"
       - run: python3 tools/validate.py
-      - run: python3 -m unittest discover -s tests -v
+      - name: Run unit and actual scanner regression tests
+        run: |
+          test "$(gitleaks version)" = 8.24.3
+          python3 -m unittest discover -s tests -v
