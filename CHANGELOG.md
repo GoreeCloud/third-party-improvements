@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.8 |
+| Internal document revision | rev.9 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:45:10+00:00 |
+| Last edited | 2026-12-14T11:08:50+00:00 |
 | Status | Development baseline |
 
 ## Development baseline
@@ -34,3 +34,7 @@ Added a candidate scope and original version-adaptive local Git-history scanning
 ## Gitleaks scan scope correction
 
 Corrected checkout selection and added actual-binary regression tests, including a required checksum-pinned modern CI fixture. Legacy and modern local runtime tests pass.
+
+## Plane maintenance scope removal
+
+Removed the unadmitted Plane candidate and its directory following the founder’s discontinuation of the VPS service. No upstream source, patches or task data were present in this scope. OpenCloud, Snap and Gitleaks remain registered. Historical Git records are unchanged; future admission remains subject to ordinary eligibility and review.

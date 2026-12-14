@@ -2,14 +2,14 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:37:56+00:00 |
+| Last edited | 2026-12-14T11:08:50+00:00 |
 | Status | Development baseline |
 
 Centralized, patch-first maintenance for every third-party technology actively used by GoreeCloud that needs a fix, patch, enhancement, compatibility improvement or other justified maintenance. This includes self-hosted services, desktop and mobile applications, operating systems, infrastructure, utilities, libraries and dependencies, integrations and externally hosted tools where changes are technically and legally permitted. It is separate from independently branded GoreeCloud products.
 
-Current registered scopes (not an exhaustive list): [OpenCloud](OpenCloud/README.md), [Snap](Snap/README.md), [Plane](Plane/README.md), [Gitleaks](Gitleaks/README.md). No upstream source or patches have been imported. Gitleaks has an original CLI compatibility utility; the remaining scopes await qualified maintenance changes.
+Current registered scopes (not an exhaustive list): [OpenCloud](OpenCloud/README.md), [Snap](Snap/README.md), [Gitleaks](Gitleaks/README.md). No upstream source or patches have been imported. Gitleaks has an original CLI compatibility utility; the remaining scopes await qualified maintenance changes.
 
 ## Local validation
 
