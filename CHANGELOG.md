@@ -1,10 +1,10 @@
-# Changelog| Last edited | 2026-12-14T00:19:59+00:00 |
+# Changelog
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:23:28+00:00 |
+| Last edited | 2026-12-14T00:23:59+00:00 |
 | Status | Development baseline |
 
 ## Development baseline

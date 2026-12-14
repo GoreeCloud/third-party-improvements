@@ -1,10 +1,10 @@
-# Engineering| Last edited | 2026-12-14T00:19:59+00:00 |
+# Engineering
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:23:28+00:00 |
+| Last edited | 2026-12-14T00:23:59+00:00 |
 | Status | Development baseline |
 
 Run the offline validator and unittest suite before review. CI checks exact source without production secrets. No third-party runtime is deployed. MIPS assessment: UI not applicable to headless tooling; Identity via GitHub access at repository boundary, operational integration unqualified; Mesh and Open Sync not required for offline validation, future integration assessed per component; Wardveil security and GoreeShield privacy reviews required for applicable changes, operational integration unqualified. No Stable/Anchor eligibility claimed. Rollback via reviewed revert of the relevant change.
@@ -16,3 +16,5 @@ The baseline accepted ambiguous registry metadata and failed to detect unlisted 
 ## Patch-series qualification
 
 Seven synthetic Git integration cases cover actual ordered applicability, exact result tree, preservation of a dirty source checkout, wrong ordering/base, missing pin, changed bytes, unknown and candidate scopes. Combined with the previous 16 cases, 23 tests pass locally. Git uses an isolated temporary repository and environment with file-only transport. No real upstream source or patch is admitted, no production effect. Git and Python remain existing dependencies. Rollback: revert the feature PR; no persistent source checkout changes to undo.
+
+Documentation correction: a prior metadata edit accidentally appended an edit timestamp to three H1 headings. Restored the headings and retained a single updated timestamp in each metadata table. The document validation regression test checks heading and metadata structure.
