@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:23:59+00:00 |
+| Last edited | 2026-12-14T00:27:58+00:00 |
 | Status | Development baseline |
 
 ## Development baseline
@@ -18,3 +18,7 @@ Strict JSON schema and key validation, regular registry paths, canonical upstrea
 ## Local patch-series development candidate
 
 Added ordered applicability checking using a disposable Git index, exact commit and patch-digest verification, and seven synthetic integration tests. No network source fetch, actual upstream patch admission or release.
+
+## Maintenance scope correction
+
+Removed Vikunja from the active registry and directory because the founder no longer self-hosts it. No upstream patches or source had been admitted. Historical Git records are retained; future admission remains possible if justified.

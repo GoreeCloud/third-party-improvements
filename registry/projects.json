@@ -11,15 +11,6 @@
       "patches": []
     },
     {
-      "name": "Vikunja",
-      "upstream": "https://github.com/go-vikunja/vikunja",
-      "status": "candidate",
-      "version": null,
-      "commit": null,
-      "license_review": null,
-      "patches": []
-    },
-    {
       "name": "Snap",
       "upstream": "https://github.com/canonical/snapd",
       "status": "candidate",
