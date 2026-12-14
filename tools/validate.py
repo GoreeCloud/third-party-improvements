@@ -39,7 +39,7 @@ def patch_inventory(directory):
     return found
 
 
-def validate(root):
+def load_projects(root):
     root = Path(root).resolve()
     registry = root / "registry" / "projects.json"
     require(registry.parent.is_dir() and not registry.parent.is_symlink(), "invalid registry directory")
@@ -89,7 +89,11 @@ def validate(root):
             with target.open("rb") as stream:
                 require(hashlib.file_digest(stream, "sha256").hexdigest() == patch["sha256"], "patch digest mismatch")
         require(seen == inventory, "patch inventory mismatch")
-    return len(projects)
+    return projects
+
+
+def validate(root):
+    return len(load_projects(root))
 
 if __name__ == "__main__":
     try:
