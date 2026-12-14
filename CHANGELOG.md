@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T00:27:58+00:00 |
+| Last edited | 2026-12-14T00:33:41+00:00 |
 | Status | Development baseline |
 
 ## Development baseline
@@ -22,3 +22,7 @@ Added ordered applicability checking using a disposable Git index, exact commit 
 ## Maintenance scope correction
 
 Removed Vikunja from the active registry and directory because the founder no longer self-hosts it. No upstream patches or source had been admitted. Historical Git records are retained; future admission remains possible if justified.
+
+## Active-use scope clarification
+
+All third-party technologies actively used by GoreeCloud with a justified maintenance need are eligible, not just the current three registered scopes or self-hosted services. No new component or source is admitted by this clarification alone.
