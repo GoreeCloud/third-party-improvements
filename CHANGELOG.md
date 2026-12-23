@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.9 |
+| Internal document revision | rev.10 |
 | External document version | 0.1.0-dev |
-| Last edited | 2026-12-14T11:08:50+00:00 |
+| Last edited | 2026-12-23T13:17:03+00:00 |
 | Status | Development baseline |
 
 ## Development baseline
@@ -38,3 +38,7 @@ Corrected checkout selection and added actual-binary regression tests, including
 ## Plane maintenance scope removal
 
 Removed the unadmitted Plane candidate and its directory following the founder’s discontinuation of the VPS service. No upstream source, patches or task data were present in this scope. OpenCloud, Snap and Gitleaks remain registered. Historical Git records are unchanged; future admission remains subject to ordinary eligibility and review.
+
+## OpenCloud 9.1.2 with newer libraries
+
+Added the first two scopes with patches. `go-jose` carries four fixes from version 4 to version 3. `OpenCloud` uses them, updates other libraries with known holes, and has a build script with pinned sources. No OpenCloud source file is changed. Development only: no image or program is published here. Rollback: revert this change and keep using your earlier image.
