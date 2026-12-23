@@ -4,11 +4,16 @@
     {
       "name": "OpenCloud",
       "upstream": "https://github.com/opencloud-eu/opencloud",
-      "status": "candidate",
-      "version": null,
-      "commit": null,
-      "license_review": null,
-      "patches": []
+      "status": "admitted",
+      "version": "9.1.2",
+      "commit": "0cb3d0a98f89af18cb05af1938a1f1ee31333873",
+      "license_review": "Apache-2.0. The patch changes only go.mod and go.sum. Upstream notices are kept.",
+      "patches": [
+        {
+          "path": "OpenCloud/patches/0001-newer-libraries.patch",
+          "sha256": "75885c042e2891575fb8585033433031543c86d428506273ac2d8409bdaa15dc"
+        }
+      ]
     },
     {
       "name": "Snap",
@@ -27,6 +32,32 @@
       "commit": null,
       "license_review": null,
       "patches": []
+    },
+    {
+      "name": "go-jose",
+      "upstream": "https://github.com/go-jose/go-jose",
+      "status": "admitted",
+      "version": "3.0.5",
+      "commit": "be2f6548701d4ba561cd61c7d4a2f1289b66c273",
+      "license_review": "Apache-2.0, with BSD-3-Clause for the json package. The patches are the project's own fixes, with authors and original commits named.",
+      "patches": [
+        {
+          "path": "go-jose/patches/0001-json-limit-stack-depth-290.patch",
+          "sha256": "29151431dbf80d6c85419eb0270b0fb1622ab9ec02259cf5b4e1f7efd517efaa"
+        },
+        {
+          "path": "go-jose/patches/0002-cipher-cbc_hmac-don-t-panic-on-invalid-key.patch",
+          "sha256": "b2d54689ac5bcccf9a7ab6e02cbc29587d3f2dd04f943b60f29fc463310dc937"
+        },
+        {
+          "path": "go-jose/patches/0003-cipher-cbc_hmac-don-t-panic-on-empty-cipher.patch",
+          "sha256": "2ef16d3687bee5b6d30473b0f24826fc6b2664710990f850e9e90a05f85ff77a"
+        },
+        {
+          "path": "go-jose/patches/0004-jwk-limit-RSA-key-sizes-and-reject-private.patch",
+          "sha256": "86b4a10c3402c81aaa5206143bab16485bc6391541aecaa926e42114cafe480c"
+        }
+      ]
     }
   ]
 }

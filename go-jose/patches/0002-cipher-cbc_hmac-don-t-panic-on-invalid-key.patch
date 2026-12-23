@@ -1,0 +1,49 @@
+From c3b780eedcf3ec90feff1ea7d4e77cf9361b43f0 Mon Sep 17 00:00:00 2001
+From: Jacob Hoffman-Andrews <github@hoffman-andrews.com>
+Date: Thu, 3 Sep 2026 09:14:26 -0700
+Subject: [PATCH 2/4] cipher/cbc_hmac: don't panic on invalid key (#291)
+
+Invalid key sizes for the hash would leave `hash func() hash.Hash` nil,
+leading to a panic when it is called later.
+
+(cherry picked from commit 6b364f3b429a4081b069766f873e164be2c5d77c)
+---
+ cipher/cbc_hmac.go      |  2 ++
+ cipher/cbc_hmac_test.go | 11 +++++++----
+ 2 files changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/cipher/cbc_hmac.go b/cipher/cbc_hmac.go
+index af029ce..00e794d 100644
+--- a/cipher/cbc_hmac.go
++++ b/cipher/cbc_hmac.go
+@@ -51,6 +51,8 @@ func NewCBCHMAC(key []byte, newBlockCipher func([]byte) (cipher.Block, error)) (
+ 		hash = sha512.New384
+ 	case 32:
+ 		hash = sha512.New
++	default:
++		return nil, errors.New("go-jose/go-jose: invalid key size for CBC-HMAC")
+ 	}
+ 
+ 	return &cbcAEAD{
+diff --git a/cipher/cbc_hmac_test.go b/cipher/cbc_hmac_test.go
+index ae87825..198e96c 100644
+--- a/cipher/cbc_hmac_test.go
++++ b/cipher/cbc_hmac_test.go
+@@ -259,10 +259,13 @@ func TestPadding(t *testing.T) {
+ }
+ 
+ func TestInvalidKey(t *testing.T) {
+-	key := make([]byte, 30)
+-	_, err := NewCBCHMAC(key, aes.NewCipher)
+-	if err == nil {
+-		t.Error("should not be able to instantiate CBC-HMAC with invalid key")
++	// These key sizes product an invalid hash size (key size / 2)
++	for _, n := range []int{31, 47, 63} {
++		key := make([]byte, n)
++		_, err := NewCBCHMAC(key, aes.NewCipher)
++		if err == nil {
++			t.Error("should not be able to instantiate CBC-HMAC with invalid key")
++		}
+ 	}
+ }
+ 

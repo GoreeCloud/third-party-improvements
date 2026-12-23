@@ -1,0 +1,336 @@
+From e515257277008c2d4063e48f60598f01b3eddfc8 Mon Sep 17 00:00:00 2001
+From: Ameer Ghani <inahga@gmail.com>
+Date: Wed, 23 Dec 2026 12:57:30 +0000
+Subject: [PATCH 4/4] jwk: limit RSA key sizes and reject private keys in
+ headers
+
+Backport to v3 of a0111f82742fa92bceec9ede40845e73319e6230 (GHSA-mgcc-cww5-fp2q).
+The algorithm-order changes in jwe.go and jws.go do not apply: v3 has no
+algorithm list when parsing.
+
+Backported-by: GoreeCloud
+---
+ gc_backport_test.go |  34 +++++++++++
+ jwk.go              |  51 ++++++++++++++---
+ jwk_test.go         | 133 ++++++++++++++++++++++++++++++++++++++++++++
+ shared.go           |  16 +++---
+ 4 files changed, 218 insertions(+), 16 deletions(-)
+ create mode 100644 gc_backport_test.go
+
+diff --git a/gc_backport_test.go b/gc_backport_test.go
+new file mode 100644
+index 0000000..390bde2
+--- /dev/null
++++ b/gc_backport_test.go
+@@ -0,0 +1,34 @@
++package jose
++
++import (
++	"encoding/base64"
++	"strings"
++	"testing"
++
++	"github.com/go-jose/go-jose/v3/json"
++)
++
++// A private key in a header must be refused before it is parsed.
++func TestHeaderRejectsPrivateJWK(t *testing.T) {
++	raw, err := json.Marshal(JSONWebKey{Key: rsaTestKey})
++	if err != nil {
++		t.Fatal(err)
++	}
++	b64 := base64.RawURLEncoding.EncodeToString
++	jws := b64([]byte(`{"alg":"RS256","jwk":`+string(raw)+`}`)) + "." + b64([]byte("x")) + "." + b64([]byte("y"))
++	if _, err := ParseSigned(jws); err == nil || !strings.Contains(err.Error(), "private parameters") {
++		t.Errorf("JWS: got %v", err)
++	}
++	jwe := b64([]byte(`{"alg":"RSA-OAEP","enc":"A128GCM","jwk":`+string(raw)+`}`)) + ".dGVzdA.dGVzdA.dGVzdA.dGVzdA"
++	if _, err := ParseEncrypted(jwe); err == nil || !strings.Contains(err.Error(), "private parameters") {
++		t.Errorf("JWE: got %v", err)
++	}
++}
++
++// Deep nesting must be an error, not a crash.
++func TestDeepNestingIsAnError(t *testing.T) {
++	var v interface{}
++	if err := json.Unmarshal([]byte(strings.Repeat("[", 1<<20)), &v); err == nil || !strings.Contains(err.Error(), "depth") {
++		t.Errorf("got %v", err)
++	}
++}
+diff --git a/jwk.go b/jwk.go
+index e402195..df3e484 100644
+--- a/jwk.go
++++ b/jwk.go
+@@ -175,13 +175,29 @@ func (k JSONWebKey) MarshalJSON() ([]byte, error) {
+ }
+ 
+ // UnmarshalJSON reads a key from its JSON representation.
+-func (k *JSONWebKey) UnmarshalJSON(data []byte) (err error) {
++//
++// Directly unmarshaling a JWK is not safe for untrusted input.
++func (k *JSONWebKey) UnmarshalJSON(data []byte) error {
++	return k.unmarshalJSON(data, true)
++}
++
++// unmarshalJSON reads a key from its JSON representation.
++//
++// If allowPrivate is false, a JWK with private key material is rejected and the
++// function is safe for use against untrusted input.
++func (k *JSONWebKey) unmarshalJSON(data []byte, allowPrivate bool) (err error) {
+ 	var raw rawJSONWebKey
+ 	err = json.Unmarshal(data, &raw)
+ 	if err != nil {
+ 		return err
+ 	}
+ 
++	if !allowPrivate &&
++		(raw.K != nil || raw.D != nil || raw.P != nil || raw.Q != nil ||
++			raw.Dp != nil || raw.Dq != nil || raw.Qi != nil) {
++		return errors.New("go-jose/go-jose: JWK contains private parameters")
++	}
++
+ 	certs, err := parseCertificateChain(raw.X5c)
+ 	if err != nil {
+ 		return fmt.Errorf("go-jose/go-jose: failed to unmarshal x5c field: %s", err)
+@@ -481,13 +497,25 @@ func (k *JSONWebKey) Valid() bool {
+ 	return true
+ }
+ 
++// MaxRSAModulusBits is the largest RSA modulus size, in bits, that will be
++// accepted when parsing a JWK. Applications that need larger keys can raise
++// this limit.
++//
++// If modifying MaxRSAModulusBits, do it before any parsing occurs.
++var MaxRSAModulusBits = 4096
++
+ func (key rawJSONWebKey) rsaPublicKey() (*rsa.PublicKey, error) {
+ 	if key.N == nil || key.E == nil {
+ 		return nil, fmt.Errorf("go-jose/go-jose: invalid RSA key, missing n/e values")
+ 	}
+ 
++	n := key.N.bigInt()
++	if n.BitLen() > MaxRSAModulusBits {
++		return nil, fmt.Errorf("go-jose/go-jose: invalid RSA key, modulus too large")
++	}
++
+ 	return &rsa.PublicKey{
+-		N: key.N.bigInt(),
++		N: n,
+ 		E: key.E.toInt(),
+ 	}, nil
+ }
+@@ -628,16 +656,23 @@ func (key rawJSONWebKey) rsaPrivateKey() (*rsa.PrivateKey, error) {
+ 		return nil, fmt.Errorf("go-jose/go-jose: invalid RSA private key, missing %s value(s)", strings.Join(missing, ", "))
+ 	}
+ 
++	n := key.N.bigInt()
++	if n.BitLen() > MaxRSAModulusBits {
++		return nil, fmt.Errorf("go-jose/go-jose: invalid RSA key, modulus too large")
++	}
++
++	p, q := key.P.bigInt(), key.Q.bigInt()
++	if p.BitLen()+q.BitLen() > n.BitLen()+1 || new(big.Int).Mul(p, q).Cmp(n) != 0 {
++		return nil, errors.New("go-jose/go-jose: invalid RSA private key, p * q != n")
++	}
++
+ 	rv := &rsa.PrivateKey{
+ 		PublicKey: rsa.PublicKey{
+-			N: key.N.bigInt(),
++			N: n,
+ 			E: key.E.toInt(),
+ 		},
+-		D: key.D.bigInt(),
+-		Primes: []*big.Int{
+-			key.P.bigInt(),
+-			key.Q.bigInt(),
+-		},
++		D:      key.D.bigInt(),
++		Primes: []*big.Int{p, q},
+ 	}
+ 
+ 	if key.Dp != nil {
+diff --git a/jwk_test.go b/jwk_test.go
+index 1c79ed0..df3b0f7 100644
+--- a/jwk_test.go
++++ b/jwk_test.go
+@@ -199,6 +199,139 @@ func TestRsaPrivateExcessPrimes(t *testing.T) {
+ 	}
+ }
+ 
++func TestRsaKeyChecks(t *testing.T) {
++	defer func(old int) { MaxRSAModulusBits = old }(MaxRSAModulusBits)
++
++	// oddOfBits returns an odd integer of exactly the given bit length.
++	oddOfBits := func(bits int) *byteBuffer {
++		n := new(big.Int).Lsh(big.NewInt(1), uint(bits-1))
++		return newBuffer(n.SetBit(n, 0, 1).Bytes())
++	}
++
++	testCases := []struct {
++		name    string
++		public  bool                 // parse as a public key (n and e only)
++		limit   int                  // override for MaxRSAModulusBits, 0 for default
++		mutate  func(*rawJSONWebKey) // applied to a valid JWK of rsaTestKey
++		wantErr string               // substring of the expected error, empty for success
++	}{
++		{
++			name:   "public key, modulus one under limit",
++			public: true,
++			mutate: func(jwk *rawJSONWebKey) { jwk.N = oddOfBits(MaxRSAModulusBits - 1) },
++		},
++		{
++			name:   "public key, modulus at limit",
++			public: true,
++			mutate: func(jwk *rawJSONWebKey) { jwk.N = oddOfBits(MaxRSAModulusBits) },
++		},
++		{
++			name:    "public key, modulus over limit",
++			public:  true,
++			mutate:  func(jwk *rawJSONWebKey) { jwk.N = oddOfBits(MaxRSAModulusBits + 1) },
++			wantErr: "modulus too large",
++		},
++		{
++			name:    "private key, modulus over limit",
++			mutate:  func(jwk *rawJSONWebKey) { jwk.N = oddOfBits(MaxRSAModulusBits + 1) },
++			wantErr: "modulus too large",
++		},
++		{
++			name:    "public key, limit lowered below key",
++			public:  true,
++			limit:   rsaTestKey.N.BitLen() - 1,
++			wantErr: "modulus too large",
++		},
++		{
++			name:    "private key, limit lowered below key",
++			limit:   rsaTestKey.N.BitLen() - 1,
++			wantErr: "modulus too large",
++		},
++		{
++			name:   "public key, limit raised to key",
++			public: true,
++			limit:  rsaTestKey.N.BitLen(),
++		},
++		{
++			name:  "private key, limit raised to key",
++			limit: rsaTestKey.N.BitLen(),
++		},
++		{
++			name: "p nudged",
++			mutate: func(jwk *rawJSONWebKey) {
++				jwk.P = newBuffer(new(big.Int).Add(rsaTestKey.Primes[0], big.NewInt(2)).Bytes())
++			},
++			wantErr: "p * q != n",
++		},
++		{
++			name:    "p = q",
++			mutate:  func(jwk *rawJSONWebKey) { jwk.Q = jwk.P },
++			wantErr: "p * q != n",
++		},
++		{
++			name:    "p = 1",
++			mutate:  func(jwk *rawJSONWebKey) { jwk.P = newBufferFromInt(1) },
++			wantErr: "p * q != n",
++		},
++		{
++			name:    "p = 0",
++			mutate:  func(jwk *rawJSONWebKey) { jwk.P = newBuffer([]byte{}) },
++			wantErr: "p * q != n",
++		},
++		{
++			name:    "enormous p",
++			mutate:  func(jwk *rawJSONWebKey) { jwk.P = oddOfBits(1 << 20) },
++			wantErr: "p * q != n",
++		},
++	}
++
++	for _, tc := range testCases {
++		t.Run(tc.name, func(t *testing.T) {
++			MaxRSAModulusBits = 4096
++			jwk, err := fromRsaPrivateKey(rsaTestKey)
++			require.NoError(t, err)
++			if tc.mutate != nil {
++				tc.mutate(jwk)
++			}
++			if tc.limit != 0 {
++				MaxRSAModulusBits = tc.limit
++			}
++
++			if tc.public {
++				_, err = rawJSONWebKey{N: jwk.N, E: jwk.E}.rsaPublicKey()
++			} else {
++				_, err = jwk.rsaPrivateKey()
++			}
++
++			if tc.wantErr == "" {
++				assert.NoError(t, err)
++			} else if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
++				t.Errorf("expected error containing %q, got %v", tc.wantErr, err)
++			}
++		})
++	}
++}
++
++func TestUnmarshalPrivateJWKAllowed(t *testing.T) {
++	raw, err := json.Marshal(JSONWebKey{Key: rsaTestKey})
++	require.NoError(t, err)
++
++	var jwk JSONWebKey
++	require.NoError(t, json.Unmarshal(raw, &jwk))
++	if _, ok := jwk.Key.(*rsa.PrivateKey); !ok {
++		t.Errorf("expected *rsa.PrivateKey, got %T", jwk.Key)
++	}
++
++	var jwks JSONWebKeySet
++	require.NoError(t, json.Unmarshal([]byte(`{"keys":[`+string(raw)+`]}`), &jwks))
++	if len(jwks.Keys) != 1 {
++		t.Fatalf("expected 1 key, got %d", len(jwks.Keys))
++	}
++	if _, ok := jwks.Keys[0].Key.(*rsa.PrivateKey); !ok {
++		t.Errorf("expected *rsa.PrivateKey, got %T", jwks.Keys[0].Key)
++	}
++}
++
+ func TestRoundtripEcPublic(t *testing.T) {
+ 	for i, ecTestKey := range []*ecdsa.PrivateKey{ecTestKey256, ecTestKey384, ecTestKey521} {
+ 		jwk, err := fromEcPublicKey(&ecTestKey.PublicKey)
+diff --git a/shared.go b/shared.go
+index 489a04e..735fb3d 100644
+--- a/shared.go
++++ b/shared.go
+@@ -282,9 +282,9 @@ func (parsed rawHeader) getEPK() (*JSONWebKey, error) {
+ 	if v == nil {
+ 		return nil, nil
+ 	}
+-	var epk *JSONWebKey
+-	err := json.Unmarshal(*v, &epk)
+-	if err != nil {
++	// The "epk" header is a public key. Reject private key material before parsing it.
++	epk := new(JSONWebKey)
++	if err := epk.unmarshalJSON(*v, false); err != nil {
+ 		return nil, err
+ 	}
+ 	return epk, nil
+@@ -316,9 +316,8 @@ func (parsed rawHeader) getJWK() (*JSONWebKey, error) {
+ 	if v == nil {
+ 		return nil, nil
+ 	}
+-	var jwk *JSONWebKey
+-	err := json.Unmarshal(*v, &jwk)
+-	if err != nil {
++	jwk := new(JSONWebKey)
++	if err := jwk.unmarshalJSON(*v, false); err != nil {
+ 		return nil, err
+ 	}
+ 	return jwk, nil
+@@ -383,8 +382,9 @@ func (parsed rawHeader) sanitized() (h Header, err error) {
+ 		}
+ 		switch k {
+ 		case headerJWK:
+-			var jwk *JSONWebKey
+-			err = json.Unmarshal(*v, &jwk)
++			// The "jwk" header is a public key. Reject private key material before parsing it.
++			jwk := new(JSONWebKey)
++			err = jwk.unmarshalJSON(*v, false)
+ 			if err != nil {
+ 				err = fmt.Errorf("failed to unmarshal JWK: %v: %#v", err, string(*v))
+ 				return
